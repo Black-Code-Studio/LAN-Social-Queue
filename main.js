@@ -121,24 +121,32 @@ ipcMain.handle('app:reconnect', async () => {
 ipcMain.handle('app:discover-host', () => {
   return new Promise((resolve) => {
     const client = dgram.createSocket('udp4');
-    const timer = setTimeout(() => {
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       try { client.close(); } catch {}
-      resolve(null);
-    }, 2000);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), 2000);
 
+    client.on('error', () => finish(null));
     client.on('message', (msg, rinfo) => {
       try {
         const data = JSON.parse(msg.toString());
-        clearTimeout(timer);
-        client.close();
-        resolve(`http://${rinfo.address}:${data.port || 3000}`);
+        finish(`http://${rinfo.address}:${data.port || 3000}`);
       } catch {}
     });
 
     client.bind(() => {
-      client.setBroadcast(true);
-      const buf = Buffer.from('LSQ_DISCOVER');
-      client.send(buf, 41234, '255.255.255.255');
+      try {
+        client.setBroadcast(true);
+        const buf = Buffer.from('LSQ_DISCOVER');
+        client.send(buf, 41234, '255.255.255.255');
+      } catch {
+        finish(null);
+      }
     });
   });
 });

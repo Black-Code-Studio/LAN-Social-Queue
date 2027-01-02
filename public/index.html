@@ -359,6 +359,199 @@
       border-radius: 6px;
       font-size: 0.72rem;
       color: var(--text);
+      z-index: 2;
+    }
+
+    .file-count-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(99, 102, 241, 0.9);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    .ratio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
+    }
+
+    .ratio-badge.vertical {
+      background: rgba(236, 72, 153, 0.16);
+      border-color: rgba(236, 72, 153, 0.45);
+      color: #fbcfe8;
+    }
+
+    .ratio-badge.landscape {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .ratio-badge.square {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .upload-previews-wrap {
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .upload-previews-wrap.has-files {
+      display: block;
+    }
+
+    .upload-previews-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .upload-previews {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .preview-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-thumb {
+      position: relative;
+      height: 150px;
+      background: #060911;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .preview-thumb img,
+    .preview-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .preview-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(11, 15, 25, 0.88);
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      color: #fca5a5;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-remove:hover {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .preview-info {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .preview-name {
+      color: var(--text);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-meta {
+      color: var(--muted);
+      font-size: 0.73rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pm-media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .pm-media-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    .pm-media-item {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pm-media-box {
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pm-media-grid.single .pm-media-box {
+      height: 260px;
+    }
+
+    .pm-media-box img,
+    .pm-media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .pm-media-footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
     }
 
     .claim-banner {
@@ -500,9 +693,16 @@
       <div class="card">
         <form id="postForm">
           <div class="dropzone" id="dropzone">
-            <input type="file" id="mediaInput" accept="image/*,video/*" hidden />
-            <p id="dropText">Drag &amp; drop photo, video, or reel here — or <strong>click to browse</strong> (zero
-              compression)</p>
+            <input type="file" id="mediaInput" accept="image/*,video/*" multiple hidden />
+            <p id="dropText">Drag &amp; drop photos, videos, or reels here — or <strong>click to browse</strong> (multi-file, zero compression)</p>
+          </div>
+
+          <div id="uploadPreviewsWrap" class="upload-previews-wrap">
+            <div class="upload-previews-header">
+              <span id="uploadPreviewSummary">0 files selected</span>
+              <button type="button" class="sm danger" onclick="clearSelectedFiles()">Clear All</button>
+            </div>
+            <div id="uploadPreviews" class="upload-previews"></div>
           </div>
 
           <div class="form-grid">
@@ -589,8 +789,8 @@
         <h2 id="pmTitle" style="margin:0;">Post Details</h2>
         <button class="sm" onclick="closePostModal()">Close</button>
       </div>
-      <div id="pmMedia" class="post-media" style="height:240px; border-radius:8px; margin-bottom:8px;"></div>
-      <div id="pmDownloadWrap" style="margin-bottom:12px; display:none;"></div>
+      <div id="pmMediaGallery" class="pm-media-grid" style="display:none;"></div>
+      <div id="pmDownloadWrap" style="margin-bottom:12px; display:none; gap:8px; flex-wrap:wrap;"></div>
       <div id="pmMeta" class="post-meta" style="margin-bottom:12px;"></div>
 
       <div class="field" id="pmCaptionWrap">
@@ -672,7 +872,7 @@
   <script>
     const ALL_PLATFORMS = ['FB', 'YT', 'LinkedIn', 'Discord'];
     let posts = [];
-    let selectedFile = null;
+    let selectedItems = [];
     let socket = null;
 
     function showToast(msg) {
@@ -683,7 +883,32 @@
     }
 
     function copyText(text) {
-      navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Copied to clipboard!'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) showToast('Copied to clipboard!');
+        else showToast('Copy failed — please copy manually');
+      } catch {
+        showToast('Copy failed — please copy manually');
+      }
     }
 
     function switchTab(tab) {
@@ -699,7 +924,76 @@
       return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${sizes[i]}`;
     }
 
-    // Drag & Drop
+    function formatDuration(seconds) {
+      if (!Number.isFinite(seconds) || seconds <= 0) return '';
+      const total = Math.round(seconds);
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      return `${mins}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function classifyAspectRatio(width, height) {
+      if (!width || !height) return { label: 'Unknown', category: '' };
+      const ratio = width / height;
+
+      if (Math.abs(ratio - 9 / 16) <= 0.06) {
+        return { label: '9:16 • Reels / Shorts', category: 'vertical' };
+      }
+      if (Math.abs(ratio - 16 / 9) <= 0.09) {
+        return { label: '16:9 • Landscape', category: 'landscape' };
+      }
+      if (Math.abs(ratio - 1) <= 0.06) {
+        return { label: '1:1 • Square', category: 'square' };
+      }
+      if (Math.abs(ratio - 4 / 5) <= 0.05) {
+        return { label: '4:5 • Portrait', category: 'vertical' };
+      }
+      if (Math.abs(ratio - 4 / 3) <= 0.06) {
+        return { label: '4:3 • Classic', category: 'landscape' };
+      }
+      if (ratio >= 2.15) {
+        return { label: '21:9 • Ultrawide', category: 'landscape' };
+      }
+
+      const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+      const d = gcd(width, height);
+      const rw = Math.round(width / d);
+      const rh = Math.round(height / d);
+      const simp = rw <= 32 && rh <= 32 ? `${rw}:${rh}` : `${ratio.toFixed(2)}:1`;
+      if (ratio < 0.94) return { label: `${simp} • Vertical`, category: 'vertical' };
+      if (ratio > 1.07) return { label: `${simp} • Landscape`, category: 'landscape' };
+      return { label: `${simp} • Square`, category: 'square' };
+    }
+
+    function getRatioBadgeClass(aspectRatio) {
+      if (!aspectRatio) return '';
+      if (/9:16|4:5|Vertical|Reels|Portrait/i.test(aspectRatio)) return 'vertical';
+      if (/16:9|4:3|21:9|Landscape/i.test(aspectRatio)) return 'landscape';
+      if (/1:1|Square/i.test(aspectRatio)) return 'square';
+      return '';
+    }
+
+    function getPostMedia(post) {
+      if (Array.isArray(post?.media) && post.media.length > 0) return post.media;
+      if (post?.filename) {
+        return [{
+          filename: post.filename,
+          originalName: post.originalName || post.filename,
+          mimeType: post.mimeType || '',
+          size: post.size || 0,
+          width: post.width || null,
+          height: post.height || null,
+          aspectRatio: post.aspectRatio || null
+        }];
+      }
+      return [];
+    }
+
+    // Prevent browser/Electron navigation when files are dropped outside dropzone
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => e.preventDefault());
+
+    // Drag & Drop (Multi-file + Live Preview & Aspect Ratio Detection)
     const dropzone = document.getElementById('dropzone');
     const mediaInput = document.getElementById('mediaInput');
     dropzone.addEventListener('click', () => mediaInput.click());
@@ -708,27 +1002,162 @@
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropzone.classList.remove('dragover');
-      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+      if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
     });
     mediaInput.addEventListener('change', () => {
-      if (mediaInput.files.length) handleFile(mediaInput.files[0]);
+      if (mediaInput.files.length) addFiles(mediaInput.files);
+      mediaInput.value = '';
     });
 
-    function handleFile(file) {
-      selectedFile = file;
-      document.getElementById('dropText').innerHTML = `Selected: <strong>${file.name}</strong> (${formatBytes(file.size)})`;
+    function addFiles(fileList) {
+      const incoming = Array.from(fileList).filter((f) =>
+        f.type.startsWith('image/') || f.type.startsWith('video/')
+      );
+      if (!incoming.length) {
+        showToast('Please select image or video files only.');
+        return;
+      }
+
+      const remainingSlots = 20 - selectedItems.length;
+      if (remainingSlots <= 0) {
+        showToast('Maximum 20 files per post reached.');
+        return;
+      }
+
+      incoming.slice(0, remainingSlots).forEach((file) => {
+        const isVideo = file.type.startsWith('video/');
+        const objectUrl = URL.createObjectURL(file);
+        const item = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          file,
+          objectUrl,
+          type: isVideo ? 'video' : 'image',
+          width: null,
+          height: null,
+          aspectRatio: 'Detecting...',
+          ratioCategory: '',
+          duration: null
+        };
+        selectedItems.push(item);
+
+        if (isVideo) {
+          const probe = document.createElement('video');
+          probe.preload = 'metadata';
+          probe.src = objectUrl;
+          probe.onloadedmetadata = () => {
+            item.width = probe.videoWidth || null;
+            item.height = probe.videoHeight || null;
+            item.duration = probe.duration || null;
+            const info = classifyAspectRatio(item.width, item.height);
+            item.aspectRatio = info.label;
+            item.ratioCategory = info.category;
+            renderUploadPreviews();
+          };
+          probe.onerror = () => {
+            item.aspectRatio = 'Video';
+            renderUploadPreviews();
+          };
+        } else {
+          const img = new Image();
+          img.src = objectUrl;
+          img.onload = () => {
+            item.width = img.naturalWidth || null;
+            item.height = img.naturalHeight || null;
+            const info = classifyAspectRatio(item.width, item.height);
+            item.aspectRatio = info.label;
+            item.ratioCategory = info.category;
+            renderUploadPreviews();
+          };
+          img.onerror = () => {
+            item.aspectRatio = 'Image';
+            renderUploadPreviews();
+          };
+        }
+      });
+
+      if (incoming.length > remainingSlots) {
+        showToast(`Added ${remainingSlots} files (max 20 per post).`);
+      }
+      renderUploadPreviews();
+    }
+
+    function removeSelectedFile(id) {
+      const idx = selectedItems.findIndex((i) => i.id === id);
+      if (idx === -1) return;
+      URL.revokeObjectURL(selectedItems[idx].objectUrl);
+      selectedItems.splice(idx, 1);
+      renderUploadPreviews();
+    }
+
+    function clearSelectedFiles() {
+      selectedItems.forEach((item) => URL.revokeObjectURL(item.objectUrl));
+      selectedItems = [];
+      renderUploadPreviews();
+    }
+
+    function renderUploadPreviews() {
+      const wrap = document.getElementById('uploadPreviewsWrap');
+      const grid = document.getElementById('uploadPreviews');
+      const summary = document.getElementById('uploadPreviewSummary');
+      const dropText = document.getElementById('dropText');
+
+      if (!selectedItems.length) {
+        wrap.classList.remove('has-files');
+        grid.innerHTML = '';
+        dropText.innerHTML = 'Drag &amp; drop photos, videos, or reels here — or <strong>click to browse</strong> (multi-file, zero compression)';
+        return;
+      }
+
+      const totalSize = selectedItems.reduce((acc, i) => acc + (i.file.size || 0), 0);
+      wrap.classList.add('has-files');
+      summary.textContent = `${selectedItems.length} file${selectedItems.length > 1 ? 's' : ''} ready • ${formatBytes(totalSize)} total`;
+      dropText.innerHTML = `<strong>${selectedItems.length}</strong> file${selectedItems.length > 1 ? 's' : ''} selected (${formatBytes(totalSize)}) — drag &amp; drop or click to add more`;
+
+      grid.innerHTML = selectedItems.map((item) => {
+        const resText = item.width && item.height ? `${item.width}×${item.height}` : '...';
+        const durText = item.duration ? ` • ${formatDuration(item.duration)}` : '';
+        return `
+          <div class="preview-card">
+            <div class="preview-thumb">
+              <button type="button" class="preview-remove" title="Remove file" onclick="removeSelectedFile('${item.id}')">✕</button>
+              ${item.type === 'video'
+                ? `<video src="${item.objectUrl}" controls muted preload="metadata"></video>`
+                : `<img src="${item.objectUrl}" alt="${escapeHtml(item.file.name)}" />`}
+            </div>
+            <div class="preview-info">
+              <div class="preview-name" title="${escapeHtml(item.file.name)}">${escapeHtml(item.file.name)}</div>
+              <div><span class="ratio-badge ${item.ratioCategory}">${escapeHtml(item.aspectRatio)}</span></div>
+              <div class="preview-meta">
+                <span>${resText}${durText}</span>
+                <span>${formatBytes(item.file.size)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     // Create Post
     document.getElementById('postForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const targets = Array.from(document.querySelectorAll('input[name="targets"]:checked')).map((c) => c.value);
+      if (!targets.length) {
+        showToast('Please select at least one target platform.');
+        return;
+      }
+
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.textContent = 'Uploading...';
 
-      const targets = Array.from(document.querySelectorAll('input[name="targets"]:checked')).map((c) => c.value);
       const fd = new FormData();
-      if (selectedFile) fd.append('media', selectedFile);
+      const mediaMeta = selectedItems.map((item) => ({
+        width: item.width,
+        height: item.height,
+        aspectRatio: item.aspectRatio
+      }));
+      selectedItems.forEach((item) => fd.append('media', item.file));
+      fd.append('mediaMeta', JSON.stringify(mediaMeta));
       fd.append('title', document.getElementById('title').value);
       fd.append('caption', document.getElementById('caption').value);
       fd.append('hashtags', document.getElementById('hashtags').value);
@@ -760,8 +1189,7 @@
         });
 
         document.getElementById('postForm').reset();
-        selectedFile = null;
-        document.getElementById('dropText').innerHTML = 'Drag &amp; drop photo, video, or reel here — or <strong>click to browse</strong> (zero compression)';
+        clearSelectedFiles();
         showToast('Added to Queue!');
         switchTab('pending');
       } catch (err) {
@@ -783,18 +1211,21 @@
         return textMatch && platMatch;
       };
 
-      const pending = posts
-        .filter((p) => p.status !== 'history' && matchesFilter(p))
+      const allPending = posts.filter((p) => p.status !== 'history');
+      const allHistory = posts.filter((p) => p.status === 'history');
+
+      const pending = allPending
+        .filter(matchesFilter)
         .sort((a, b) => {
           if (a.scheduledAt && b.scheduledAt) return new Date(a.scheduledAt) - new Date(b.scheduledAt);
           if (a.scheduledAt) return -1;
           if (b.scheduledAt) return 1;
           return 0;
         });
-      const history = posts.filter((p) => p.status === 'history' && matchesFilter(p));
+      const history = allHistory.filter(matchesFilter);
 
-      document.getElementById('pendingCount').textContent = pending.length;
-      document.getElementById('historyCount').textContent = history.length;
+      document.getElementById('pendingCount').textContent = allPending.length;
+      document.getElementById('historyCount').textContent = allHistory.length;
 
       renderList('pendingList', pending, 'No pending posts. Creator can add one in "New Post".');
       renderList('historyList', history, 'No completed posts yet.');
@@ -808,19 +1239,23 @@
       }
 
       el.innerHTML = list.map((p) => {
-        const isVideo = p.mimeType && p.mimeType.startsWith('video/');
-        const mediaUrl = p.filename ? `/uploads/${encodeURIComponent(p.filename)}` : '';
+        const mediaList = getPostMedia(p);
+        const cover = mediaList[0] || null;
+        const isVideo = cover && cover.mimeType && cover.mimeType.startsWith('video/');
+        const mediaUrl = cover ? `/uploads/${encodeURIComponent(cover.filename)}` : '';
+        const totalSize = mediaList.reduce((acc, m) => acc + (m.size || 0), 0);
         const fullCaption = [p.caption, p.hashtags].filter(Boolean).join('\n\n');
 
         return `
           <div class="post-card" style="cursor:pointer;" onclick="openPostModal('${p.id}')">
-            ${p.claimedBy ? `<div class="claim-banner">${p.claimedBy} is uploading...</div>` : ''}
-            ${p.filename ? `
+            ${p.claimedBy ? `<div class="claim-banner">${escapeHtml(p.claimedBy)} is uploading...</div>` : ''}
+            ${cover ? `
               <div class="post-media">
-                <span class="file-badge">${isVideo ? 'VIDEO' : 'IMAGE'} • ${formatBytes(p.size)}</span>
+                <span class="file-badge">${isVideo ? 'VIDEO' : 'IMAGE'} • ${formatBytes(totalSize)}</span>
+                ${mediaList.length > 1 ? `<span class="file-count-badge">${mediaList.length} FILES</span>` : ''}
                 ${isVideo
-              ? `<video src="${mediaUrl}" controls preload="metadata"></video>`
-              : `<img src="${mediaUrl}" alt="${p.title}" />`}
+              ? `<video src="${mediaUrl}" controls preload="metadata" onclick="event.stopPropagation()"></video>`
+              : `<img src="${mediaUrl}" alt="${escapeHtml(p.title)}" />`}
               </div>
             ` : ''}
             <div class="post-body">
@@ -828,15 +1263,16 @@
               <div class="post-meta">
                 ${new Date(p.createdAt).toLocaleString()}
                 ${p.scheduledAt ? `<br/><strong style="color:${new Date(p.scheduledAt) <= new Date() ? 'var(--red)' : 'var(--amber)'}">Scheduled: ${new Date(p.scheduledAt).toLocaleString()}</strong>` : ''}
-                ${p.filename ? `<br/>File: <code>${escapeHtml(p.filename)}</code>` : ''}
+                ${cover ? `<br/>File${mediaList.length > 1 ? 's' : ''}: <code>${escapeHtml(cover.filename)}</code>${mediaList.length > 1 ? ` (+${mediaList.length - 1} more)` : ''}` : ''}
               </div>
+              ${cover && cover.aspectRatio ? `<div><span class="ratio-badge ${getRatioBadgeClass(cover.aspectRatio)}">${escapeHtml(cover.aspectRatio)}</span></div>` : ''}
               ${fullCaption ? `<div class="post-caption">${escapeHtml(fullCaption)}</div>` : ''}
               ${p.platformNote ? `<div class="post-meta"><strong>Note:</strong> ${escapeHtml(p.platformNote)}</div>` : ''}
 
               <div class="platforms-row">
-                ${p.targets.map((t) => {
-                const done = p.completedTargets.includes(t);
-                return `<span class="plat-check" style="${done ? 'border-color:var(--green); color:var(--green);' : ''}">${done ? '✓ ' : ''}${t}</span>`;
+                ${(p.targets || []).map((t) => {
+                const done = (p.completedTargets || []).includes(t);
+                return `<span class="plat-check" style="${done ? 'border-color:var(--green); color:var(--green);' : ''}">${done ? '✓ ' : ''}${escapeHtml(t)}</span>`;
               }).join('')}
               </div>
 
@@ -859,20 +1295,48 @@
 
       document.getElementById('pmTitle').textContent = p.title;
 
-      const mediaEl = document.getElementById('pmMedia');
+      const mediaList = getPostMedia(p);
+      const galleryEl = document.getElementById('pmMediaGallery');
       const dlWrap = document.getElementById('pmDownloadWrap');
-      if (p.filename) {
-        const isVideo = p.mimeType && p.mimeType.startsWith('video/');
-        const mediaUrl = `/uploads/${encodeURIComponent(p.filename)}`;
-        mediaEl.style.display = 'flex';
-        mediaEl.innerHTML = isVideo
-          ? `<video src="${mediaUrl}" controls preload="metadata"></video>`
-          : `<img src="${mediaUrl}" alt="${escapeHtml(p.title)}" />`;
-        dlWrap.style.display = 'block';
-        dlWrap.innerHTML = `<a href="/api/download/${encodeURIComponent(p.filename)}" download><button class="primary sm">Download Media</button></a>`;
+
+      if (mediaList.length > 0) {
+        galleryEl.style.display = 'grid';
+        galleryEl.classList.toggle('single', mediaList.length === 1);
+        galleryEl.innerHTML = mediaList.map((m, idx) => {
+          const isVideo = m.mimeType && m.mimeType.startsWith('video/');
+          const mediaUrl = `/uploads/${encodeURIComponent(m.filename)}`;
+          const resLabel = m.width && m.height ? `${m.width}×${m.height}` : '';
+          return `
+            <div class="pm-media-item">
+              <div class="pm-media-box">
+                <span class="file-badge">${mediaList.length > 1 ? `#${idx + 1} • ` : ''}${isVideo ? 'VIDEO' : 'IMAGE'} • ${formatBytes(m.size)}</span>
+                ${isVideo
+                  ? `<video src="${mediaUrl}" controls preload="metadata"></video>`
+                  : `<img src="${mediaUrl}" alt="${escapeHtml(m.originalName || p.title)}" />`}
+              </div>
+              <div class="pm-media-footer">
+                <div style="min-width:0; flex:1;">
+                  <div class="preview-name" title="${escapeHtml(m.filename)}">${escapeHtml(m.filename)}</div>
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+                    ${m.aspectRatio ? `<span class="ratio-badge ${getRatioBadgeClass(m.aspectRatio)}">${escapeHtml(m.aspectRatio)}</span>` : ''}
+                    ${resLabel ? `<span style="color:var(--muted); font-size:0.72rem;">${resLabel}</span>` : ''}
+                  </div>
+                </div>
+                <a href="/api/download/${encodeURIComponent(m.filename)}" download>
+                  <button type="button" class="primary sm">Download</button>
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        dlWrap.style.display = 'flex';
+        dlWrap.innerHTML = mediaList.length > 1
+          ? `<a href="/api/posts/${encodeURIComponent(p.id)}/download-all" download><button type="button" class="primary sm">Download All (${mediaList.length} files as ZIP)</button></a>`
+          : '';
       } else {
-        mediaEl.style.display = 'none';
-        mediaEl.innerHTML = '';
+        galleryEl.style.display = 'none';
+        galleryEl.innerHTML = '';
         dlWrap.style.display = 'none';
         dlWrap.innerHTML = '';
       }
@@ -891,19 +1355,25 @@
       document.getElementById('pmNoteWrap').style.display = p.platformNote ? 'flex' : 'none';
       document.getElementById('pmNoteField').value = p.platformNote || '';
 
-      document.getElementById('pmPlatforms').innerHTML = p.targets.map((t) => {
-        const checked = p.completedTargets.includes(t) ? 'checked' : '';
+      document.getElementById('pmPlatforms').innerHTML = (p.targets || []).map((t) => {
+        const checked = (p.completedTargets || []).includes(t) ? 'checked' : '';
         return `<label class="plat-check">
-          <input type="checkbox" name="pmTargets" value="${t}" ${checked} />
-          ${t}
+          <input type="checkbox" name="pmTargets" value="${escapeHtml(t)}" ${checked} />
+          ${escapeHtml(t)}
         </label>`;
       }).join('');
 
       document.getElementById('pmDeleteWrap').innerHTML = `
-        <button class="danger" onclick="deletePost('${p.id}').then(closePostModal)">Delete</button>
+        <button type="button" class="danger" onclick="handleDeleteFromModal('${p.id}')">Delete</button>
       `;
 
       document.getElementById('postModal').classList.add('open');
+    }
+
+    async function handleDeleteFromModal(id) {
+      if (await deletePost(id)) {
+        closePostModal();
+      }
     }
 
     function closePostModal() {
@@ -914,13 +1384,18 @@
     async function savePostModal() {
       if (!activePostId) return;
       const completedTargets = Array.from(document.querySelectorAll('input[name="pmTargets"]:checked')).map((c) => c.value);
-      await fetch(`/api/posts/${activePostId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ completedTargets })
-      });
-      closePostModal();
-      showToast('Post status updated!');
+      try {
+        const res = await fetch(`/api/posts/${activePostId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ completedTargets })
+        });
+        if (!res.ok) throw new Error('Failed to update post');
+        closePostModal();
+        showToast('Post status updated!');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
     }
 
     async function toggleClaim(id, claimedBy) {
@@ -939,19 +1414,29 @@
     }
 
     async function deletePost(id) {
-      if (!confirm('Delete this post and its media file?')) return;
-      await fetch(`/api/posts/${id}`, { method: 'DELETE' });
+      if (!confirm('Delete this post and all its media files?')) return false;
+      try {
+        const res = await fetch(`/api/posts/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Failed to delete post');
+        showToast('Post deleted');
+        return true;
+      } catch (err) {
+        showToast('Error: ' + err.message);
+        return false;
+      }
     }
 
     async function openQrModal() {
       try {
-        const info = await fetch('/api/info').then((r) => r.json());
-        const url = info.urls.ipUrl;
-        document.getElementById('qrUrlText').textContent = url;
-        document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+        const qr = await fetch('/api/qr').then((r) => {
+          if (!r.ok) throw new Error('QR failed');
+          return r.json();
+        });
+        document.getElementById('qrUrlText').textContent = qr.url;
+        document.getElementById('qrImg').src = qr.dataUrl;
         document.getElementById('qrModal').classList.add('open');
       } catch {
-        showToast('Could not fetch current LAN IP');
+        showToast('Could not generate offline QR code');
       }
     }
 
@@ -1043,9 +1528,11 @@
 
     // Init
     async function init() {
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission();
-      }
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission();
+        }
+      } catch { }
       setInterval(checkScheduledNotifications, 30000);
 
       const params = new URLSearchParams(window.location.search);

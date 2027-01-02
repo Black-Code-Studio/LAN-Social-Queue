@@ -2,6 +2,8 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const multer = require('multer');
+const QRCode = require('qrcode');
+const { ZipArchive } = require('archiver');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -52,6 +54,24 @@ function readJson(filePath, fallback) {
 
 function writeJson(filePath, data) {
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function getPostMedia(post) {
+  if (Array.isArray(post?.media) && post.media.length > 0) {
+    return post.media;
+  }
+  if (post?.filename) {
+    return [{
+      filename: post.filename,
+      originalName: post.originalName || post.filename,
+      mimeType: post.mimeType || '',
+      size: post.size || 0,
+      width: post.width || null,
+      height: post.height || null,
+      aspectRatio: post.aspectRatio || null
+    }];
+  }
+  return [];
 }
 
 function startServer(options = {}) {
@@ -116,6 +136,24 @@ function startServer(options = {}) {
     });
   });
 
+  app.get('/api/qr', async (req, res) => {
+    try {
+      const ip = getLocalIPv4();
+      const targetUrl = (typeof req.query.text === 'string' && req.query.text.trim())
+        ? req.query.text.trim()
+        : `http://${ip}:${port}`;
+      const dataUrl = await QRCode.toDataURL(targetUrl, {
+        width: 240,
+        margin: 1,
+        color: { dark: '#0b0f19', light: '#ffffff' }
+      });
+      res.json({ url: targetUrl, dataUrl });
+    } catch (err) {
+      console.error('QR generation failed:', err);
+      res.status(500).json({ error: 'Failed to generate QR code' });
+    }
+  });
+
   app.post('/api/settings', (req, res) => {
     const settings = readJson(settingsFile, { discordWebhookUrl: '' });
     if (typeof req.body.discordWebhookUrl === 'string') {
@@ -129,7 +167,8 @@ function startServer(options = {}) {
     res.json(getPosts());
   });
 
-  app.post('/api/posts', upload.single('media'), (req, res) => {
+  app.post('/api/posts', upload.array('media', 20), (req, res) => {
+    const movedFiles = [];
     try {
       const { title = '', caption = '', hashtags = '', platformNote = '', scheduledAt = '' } = req.body;
       let targets = [];
@@ -139,30 +178,53 @@ function startServer(options = {}) {
         targets = [];
       }
 
-      let finalFilename = null;
-      let originalName = null;
-      let mimeType = null;
-      let size = 0;
+      let mediaMeta = [];
+      try {
+        const parsedMeta = JSON.parse(req.body.mediaMeta || '[]');
+        if (Array.isArray(parsedMeta)) mediaMeta = parsedMeta;
+      } catch {
+        mediaMeta = [];
+      }
 
-      if (req.file) {
-        const dateStr = new Date().toISOString().slice(0, 10);
-        const platformsStr = targets.length ? targets.join('-').toUpperCase() : 'ALL';
-        const slug = slugify(title || path.parse(req.file.originalname).name);
-        const ext = path.extname(req.file.originalname);
-        finalFilename = `${dateStr}_${platformsStr}_${slug}${ext}`;
+      const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const platformsStr = targets.length ? targets.join('-').toUpperCase() : 'ALL';
+      const media = [];
+
+      uploadedFiles.forEach((file, idx) => {
+        const slug = slugify(title || path.parse(file.originalname).name);
+        const ext = path.extname(file.originalname);
+        const indexSuffix = uploadedFiles.length > 1 ? `-${idx + 1}` : '';
+        let finalFilename = `${dateStr}_${platformsStr}_${slug}${indexSuffix}${ext}`;
 
         let destPath = path.join(uploadsDir, finalFilename);
         if (fs.existsSync(destPath)) {
-          finalFilename = `${dateStr}_${platformsStr}_${slug}-${Date.now().toString().slice(-4)}${ext}`;
+          finalFilename = `${dateStr}_${platformsStr}_${slug}${indexSuffix}-${Date.now().toString().slice(-4)}${ext}`;
           destPath = path.join(uploadsDir, finalFilename);
         }
 
-        fs.renameSync(req.file.path, destPath);
-        originalName = req.file.originalname;
-        mimeType = req.file.mimetype;
-        size = req.file.size;
-      }
+        fs.renameSync(file.path, destPath);
+        movedFiles.push(destPath);
 
+        const meta = mediaMeta[idx] && typeof mediaMeta[idx] === 'object' ? mediaMeta[idx] : {};
+        const width = Number.isFinite(Number(meta.width)) && Number(meta.width) > 0 ? Math.round(Number(meta.width)) : null;
+        const height = Number.isFinite(Number(meta.height)) && Number(meta.height) > 0 ? Math.round(Number(meta.height)) : null;
+        const aspectRatio = typeof meta.aspectRatio === 'string' && meta.aspectRatio.trim()
+          ? meta.aspectRatio.trim().slice(0, 40)
+          : null;
+
+        media.push({
+          filename: finalFilename,
+          originalName: file.originalname,
+          mimeType: file.mimetype,
+          size: file.size,
+          width,
+          height,
+          aspectRatio
+        });
+      });
+
+      const primary = media[0] || null;
       const newPost = {
         id: `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         title: title.trim() || 'Untitled Post',
@@ -174,10 +236,11 @@ function startServer(options = {}) {
         completedTargets: [],
         status: 'pending',
         claimedBy: null,
-        filename: finalFilename,
-        originalName,
-        mimeType,
-        size,
+        media,
+        filename: primary ? primary.filename : null,
+        originalName: primary ? primary.originalName : null,
+        mimeType: primary ? primary.mimeType : null,
+        size: primary ? primary.size : 0,
         createdAt: new Date().toISOString(),
         completedAt: null
       };
@@ -188,6 +251,12 @@ function startServer(options = {}) {
 
       res.status(201).json(newPost);
     } catch (err) {
+      for (const file of (req.files || [])) {
+        try { if (file.path && fs.existsSync(file.path)) fs.unlinkSync(file.path); } catch {}
+      }
+      for (const p of movedFiles) {
+        try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch {}
+      }
       console.error('Error creating post:', err);
       res.status(500).json({ error: 'Failed to create post' });
     }
@@ -223,14 +292,49 @@ function startServer(options = {}) {
     if (idx === -1) return res.status(404).json({ error: 'Post not found' });
 
     const [removed] = posts.splice(idx, 1);
-    if (removed.filename) {
-      const filePath = path.join(uploadsDir, removed.filename);
-      if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
+    const mediaList = getPostMedia(removed);
+    for (const item of mediaList) {
+      if (item.filename) {
+        const filePath = path.join(uploadsDir, path.basename(item.filename));
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
       }
     }
     savePosts(posts);
     res.json({ ok: true });
+  });
+
+  app.get('/api/posts/:id/download-all', (req, res) => {
+    const posts = getPosts();
+    const post = posts.find((p) => p.id === req.params.id);
+    if (!post) return res.status(404).json({ error: 'Post not found' });
+
+    const existingFiles = getPostMedia(post)
+      .map((item) => ({
+        name: path.basename(item.filename),
+        filePath: path.join(uploadsDir, path.basename(item.filename))
+      }))
+      .filter((f) => fs.existsSync(f.filePath));
+
+    if (!existingFiles.length) {
+      return res.status(404).json({ error: 'No media files found for this post' });
+    }
+
+    const zipName = `${slugify(post.title)}.zip`;
+    res.attachment(zipName);
+
+    const archive = new ZipArchive({ store: true });
+    archive.on('error', (err) => {
+      console.error('ZIP archive error:', err);
+      if (!res.headersSent) res.status(500).json({ error: 'Failed to create ZIP archive' });
+      else res.end();
+    });
+    archive.pipe(res);
+    for (const f of existingFiles) {
+      archive.file(f.filePath, { name: f.name });
+    }
+    archive.finalize();
   });
 
   app.get('/api/download/:filename', (req, res) => {
@@ -307,6 +411,9 @@ function startServer(options = {}) {
 
       // UDP Auto-Discovery responder
       const udp = dgram.createSocket('udp4');
+      udp.on('error', (err) => {
+        console.warn('UDP discovery socket warning:', err.message);
+      });
       udp.on('message', (msg, rinfo) => {
         if (msg.toString() === 'LSQ_DISCOVER') {
           const reply = Buffer.from(JSON.stringify({ port, hostname: os.hostname() }));
@@ -314,7 +421,7 @@ function startServer(options = {}) {
         }
       });
       udp.bind(41234, () => {
-        udp.setBroadcast(true);
+        try { udp.setBroadcast(true); } catch {}
       });
 
       resolve({ server, io, port, ip, hostname: os.hostname() });
